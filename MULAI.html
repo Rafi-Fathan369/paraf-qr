@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: 'self'; font-src 'self' data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>Mulai di sini · Paraf QR V4</title>
+<style>
+@font-face{font-family:DM;src:url("docs/fonts/dm-sans.woff2")}
+*{box-sizing:border-box}body{margin:0;background:#f4f8fe;color:#213a60;font:16px/1.6 DM,system-ui,sans-serif}main{width:min(90%,782px);margin:36px auto 64px}
+header{display:flex;gap:10px;align-items:center;font-size:1.35rem;font-weight:750;letter-spacing:-.04em}header img{width:37px}
+header span{font-size:.82rem;padding:2px 8px;color:#456da7;letter-spacing:0;background:#e3edfc;border-radius:7px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.2rem,6.5vw,3.45rem);line-height:1.06;letter-spacing:-.055em;margin:24px 0 14px;color:#172f50}
+h2{font-size:1.4rem;line-height:1.25;letter-spacing:-.034em;margin:0 0 11px}h2 span{color:#5881bb;margin-right:12px;font-size:.95rem}
+p,li{color:#475d7b;margin-top:8px}a{color:#305f9f;font-weight:640;text-underline-offset:3px}strong{color:#18365f}
+section,details{border:1px solid #d8e4f7;background:white;padding:26px 30px;border-radius:18px;margin:20px 0}
+button,.action{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 .95rem/1.35 DM,system-ui,sans-serif;background:#426aa7;color:white;padding:13px 17px;border:0;border-radius:10px;cursor:pointer;margin:12px 7px 0 0;text-decoration:none}
+.light{background:#eaf2fe;color:#345e99}code{font-size:.91em;overflow-wrap:anywhere;background:#edf4ff;border-radius:5px;padding:2px 4px;color:#214975}
+button:hover,.action:hover{filter:brightness(.93)}summary,label{font-weight:650}summary{cursor:pointer}label{display:block;margin-top:17px}
+input,textarea{font:inherit;width:100%;min-width:0;border-radius:10px;border:1px solid #bbcce4;background:#fbfdff;color:#16304d;padding:11px 13px;margin-top:6px}
+textarea{font:14px/1.5 ui-monospace,monospace}ol{padding-left:1.25em}small,output{display:block;font-size:.89rem;line-height:1.55;color:#536a8b;margin-top:10px}
+output{color:#204e8f;font-weight:600}output.error{color:#983f33}.warning{border-left:3px solid #dfaa56;padding:4px 12px;margin:14px 0;background:#fffbf1}
+@media(max-width:600px){main{margin-top:23px}section,details{padding:21px 18px}h2{font-size:1.25rem}body{font-size:1rem}.action,button{width:100%;margin-right:0}}
+</style></head>
+<body><main>
+<header><img alt="" src="docs/mark.svg"> Paraf <span>V4</span></header>
+<h1>Pasang Paraf di Vercel</h1>
+<p>Ikuti empat langkah ini untuk membuat QR online. Penerima bisa membuka catatannya lewat Google Lens tanpa akun. Untuk langsung membuat QR berisi teks, buka versi offline.</p>
+<a class="action light" href="BUAT_QR_OFFLINE.html">Buka pembuat QR offline ↗</a>
+<section>
+<h2><span>01</span>Buat proyek dan akun admin</h2>
+<p>Buka <a rel="noopener" target="_blank" href="https://supabase.com/dashboard">Supabase Dashboard</a> dan pilih <strong>New project</strong>. Gunakan proyek khusus Paraf. Simpan kata sandi database secara pribadi. Tunggu sampai proyek siap.</p>
+<p>Buka <strong>Authentication › Users › Add user › Create new user</strong>. Buat akun dengan email dan kata sandi yang akan dipakai untuk masuk ke Paraf. Pilih <strong>Auto Confirm User</strong> jika tersedia atau konfirmasi email, lalu salin <strong>User UID</strong> dari akun itu.</p>
+<p>Di pengaturan Authentication, matikan <strong>Allow new users to sign up</strong> jika hanya admin yang boleh punya akun. Biarkan login email aktif. Pastikan <strong>Data API</strong> aktif dan skema <code>public</code> tersedia. Biarkan <code>paraf_private</code> tetap privat.</p>
+</section>
+<section>
+<h2><span>02</span>Siapkan database dan hak admin</h2>
+<p>Tempel UID akun tadi. Tombol di bawah menggabungkan dua file SQL dan mengisi UID. Halaman panduan ini memproses isian di perangkat Anda.</p>
+<label for="uid">UID admin</label>
+<input id="uid" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false">
+<button id="sql">Salin SQL lengkap</button>
+<output id="result" aria-live="polite"></output>
+<textarea hidden id="query" readonly aria-label="SQL siap dijalankan" rows="6"></textarea>
+<p>Di Supabase, buka <strong>SQL Editor › New query</strong>. Tempel SQL tadi dan pilih <strong>Run</strong>. Jika hasilnya <code>jumlah_admin</code> minimal 1, tahap ini selesai. Simpan SQL yang sudah diisi secara pribadi.</p>
+<small>Opsi manual tersedia di folder supabase. Jalankan 01_setup.sql, lalu 02_admin.sql setelah mengganti GANTI_DENGAN_UID di SQL Editor. File 03_cek.sql hanya untuk pemeriksaan.</small>
+</section>
+<section>
+<h2><span>03</span>Hubungkan ke Vercel</h2>
+<ol>
+<li>Buka <a href="https://github.com/new" target="_blank" rel="noopener">GitHub</a> dan buat repositori, misalnya <strong>paraf-qr</strong>. Untuk Vercel, repositori boleh privat. Ekstrak ZIP. Unggah <strong>seluruh isi hasil ekstraksi</strong> dengan struktur folder utuh, lalu commit. Pastikan <code>vercel.json</code>, <code>build.mjs</code>, <code>package.json</code>, dan folder <code>docs</code> terlihat langsung di halaman pertama repositori.</li>
+<li>Di <a href="https://vercel.com/new" target="_blank" rel="noopener">Vercel New Project</a>, pilih repositori tadi lalu <strong>Import</strong>. Pilih <strong>Other</strong> bila diminta framework. Biarkan Root Directory di akar repositori dan pengaturan build mengikuti <code>vercel.json</code>.</li>
+<li>Di Supabase, cari <strong>Connect</strong> untuk Project URL dan <strong>Settings › API Keys</strong> untuk publishable key. Masukkan keduanya ke <strong>Environment Variables</strong> di Vercel untuk Production.</li>
+</ol>
+<p><code>SUPABASE_URL</code> diisi Project URL, misalnya <code>https://xxxxxxxx.supabase.co</code>.</p>
+<p><code>SUPABASE_PUBLISHABLE_KEY</code> diisi kunci yang diawali <code>sb_publishable_</code>.</p>
+<div class="warning"><p>Kedua nilai ini akan terlihat di browser. Jangan masukkan <code>service_role</code>, <code>sb_secret_</code>, kata sandi, atau token akses pribadi.</p></div>
+<p>Klik <strong>Deploy</strong>. Jika Anda baru menambah variabel setelah deploy, lakukan <strong>Redeploy</strong>. Tanpa kedua variabel, situs membuka mode demo dan mode teks.</p>
+</section>
+<section>
+<h2><span>04</span>Coba dari ponsel lain</h2>
+<p>Buka domain <strong>Production</strong> yang stabil. Masuk sebagai admin. Isi nama, judul dokumen dan zona waktu, pilih template, lalu klik <strong>Buat &amp; unduh PNG</strong>. Untuk Word, pilih Sisipkan › Gambar.</p>
+<p>Pindai PNG memakai Google Lens dan ketuk tautannya. Coba juga membuka tautan di tab samaran. Jika Vercel meminta login, periksa alamat Production dan Deployment Protection. Pastikan domain publik bisa diakses penerima.</p>
+<p>Dari <strong>Riwayat</strong>, batalkan QR percobaan dan periksa lagi. Halaman yang dibuka ulang harus menampilkan status dibatalkan.</p>
+<small>Buat QR asli setelah alamat final siap. Pertahankan domain dan database selama dokumen masih digunakan. QR V3 masih bergantung pada situs V3.</small>
+</section>
+<details><summary>Alternatif hosting di GitHub Pages</summary>
+<p>Setelah tahap 01 dan 02, isi dua kolom berikut. Unduh hasilnya, ganti <code>docs/config.js</code> di komputer, lalu unggah isi proyek ke GitHub. Pastikan nama file tetap <code>config.js</code>.</p>
+<label for="url">Project URL</label><input id="url" autocomplete="off" placeholder="https://xxxxxxxx.supabase.co">
+<label for="key">Publishable key</label><input id="key" autocomplete="off" spellcheck="false" placeholder="sb_publishable_…">
+<button id="save">Unduh config.js</button><output id="cfg-status"></output>
+<p>Di repositori, buka <strong>Settings › Pages</strong>. Pada Source pilih <strong>Deploy from a branch</strong>, lalu pilih <strong>main</strong> dan folder <strong>/docs</strong>. Klik <strong>Save</strong>. Setelah aktif, buka alamat Pages dan lanjutkan tahap 04. Gunakan repositori publik untuk akun GitHub Free.</p>
+</details>
+<details><summary>Bedanya mode online, teks, dan demo</summary>
+<p><strong>Online</strong> memakai waktu server, ID acak, riwayat per admin dan pembatalan. Nama serta judul dokumen dapat dibaca siapa pun yang memiliki tautan.</p>
+<p><strong>Teks</strong> menyimpan informasi di dalam QR. Gunakan BUAT_QR_OFFLINE.html tanpa hosting. QR ini tidak dapat dibatalkan atau diperiksa di Supabase.</p>
+<p><strong>Demo</strong> membuka contoh berlabel simulasi. Gunakan data fiktif karena isian ikut tersimpan dalam tautan demo. Untuk mencobanya setelah konfigurasi, tambahkan <code>?mode=demo</code> pada akhir alamat beranda.</p>
+<p>Paraf mencatat keterangan dari admin. Aplikasi tidak membuktikan identitas, tidak memeriksa isi berkas dan tidak menyediakan tanda tangan elektronik tersertifikasi.</p>
+</details>
+<p>Lihat <strong>README.md</strong> untuk pemecahan masalah, struktur file, dan cara menambah admin.</p>
+<noscript>Aktifkan JavaScript untuk menyalin SQL otomatis atau ikuti langkah manual pada README.md.</noscript>
+</main>
+<script>
+// Hanya kredensial publik. Pemeriksaan ini mencegah salah tempel kunci server.
+function parseConfig(raw = {}){
+  const url=(raw.SUPABASE_URL||'').trim().replace(/\/+$/,'');
+  const key=(raw.SUPABASE_PUBLISHABLE_KEY||'').trim();
+  const base=(raw.PUBLIC_SITE_URL||'').trim().replace(/\/+$/,'');
+  if(!url&&!key)return null;
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url))
+    throw Error('Isi SUPABASE_URL dengan Project URL https://….supabase.co tanpa tambahan path.');
+  let valid = /^sb_publishable_[A-Za-z0-9_-]{12,}$/.test(key);
+  if(!valid && /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)){
+    try{valid = JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='anon'}catch{}
+  }
+  if(!valid)throw Error('Isi SUPABASE_PUBLISHABLE_KEY dengan publishable key. Kunci rahasia dilarang.');
+  if(base){
+    let ok=false;
+    try{const u=new URL(base);ok=u.protocol==='https:'&&!u.password&&!u.username&&!u.search&&!u.hash}catch{}
+    if(!ok)throw Error('PUBLIC_SITE_URL harus alamat HTTPS publik tanpa query atau fragmen.');
+  }
+  return {url,key,base:base?base+'/':''};
+}
+
+const sqlText="-- Paraf QR V4 | Jalankan sebagai pemilik proyek di SQL Editor Supabase.\n-- Dapat dijalankan ulang. Hanya menyentuh objek milik Paraf.\nbegin;\ncreate schema if not exists paraf_private;\nrevoke all on schema paraf_private from public, anon, authenticated;\ngrant usage on schema paraf_private to anon, authenticated;\ngrant usage on schema public to anon, authenticated;\n\ncreate table if not exists paraf_private.admins (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  granted_at timestamptz not null default clock_timestamp()\n);\ncreate table if not exists paraf_private.records (\n  id uuid primary key default gen_random_uuid(),\n  owner_id uuid not null,\n  request_id uuid not null,\n  signer text not null check (char_length(signer) between 1 and 80),\n  document_name text not null default '' check (char_length(document_name) <= 120),\n  zone text not null check (zone in ('WIB','WITA','WIT')),\n  style text not null check (style in ('paraf','plain','klasik','surat','stempel','lpka')),\n  issued_at timestamptz not null default clock_timestamp(),\n  revoked_at timestamptz,\n  unique(owner_id,request_id)\n);\ncreate index if not exists paraf_history_idx\n  on paraf_private.records (owner_id, issued_at desc, id desc);\nalter table paraf_private.admins enable row level security;\nalter table paraf_private.records enable row level security;\n-- Tidak ada kebijakan akses langsung untuk peran web.\nrevoke all on table paraf_private.admins, paraf_private.records from public, anon, authenticated;\n\ncreate or replace function paraf_private.is_admin() returns boolean\nlanguage sql stable security definer set search_path = '' as $$\n  select exists(select 1 from paraf_private.admins where user_id = auth.uid());\n$$;\ncreate or replace function paraf_private.present(r paraf_private.records) returns jsonb\nlanguage sql immutable security invoker set search_path = '' as $$\n  select jsonb_build_object(\n    'id',replace(r.id::text,'-',''), 'name',r.signer, 'doc',r.document_name,\n    'zone',r.zone, 'style',r.style,\n    'at',floor(extract(epoch from r.issued_at)*1000)::bigint,\n    'revoked',floor(extract(epoch from r.revoked_at)*1000)::bigint);\n$$;\n\ncreate or replace function paraf_private.issue(\n  p_name text, p_doc text, p_zone text, p_style text, p_request uuid\n) returns jsonb language plpgsql security definer set search_path = '' as $$\ndeclare\n  uid uuid := auth.uid();\n  rec paraf_private.records;\n  n text := btrim(regexp_replace(p_name, '[[:space:]]+', ' ', 'g'));\n  d text := btrim(regexp_replace(coalesce(p_doc,''), '[[:space:]]+', ' ', 'g'));\nbegin\n  if not paraf_private.is_admin() then\n    raise exception 'admin_required' using errcode='42501';\n  end if;\n  if p_request is null or n is null or char_length(n) not between 1 and 80 or char_length(d)>120\n    or p_zone is null or p_zone not in ('WIB','WITA','WIT')\n    or p_style is null or p_style not in ('paraf','plain','klasik','surat','stempel','lpka')\n    or (n||d) ~ U&'[[:cntrl:]\\200B\\200E\\200F\\202A-\\202E\\2066-\\2069\\FEFF]' then\n    raise exception 'invalid_input' using errcode='22023';\n  end if;\n  insert into paraf_private.records(owner_id,request_id,signer,document_name,zone,style)\n    values(uid,p_request,n,d,p_zone,p_style)\n    on conflict(owner_id,request_id) do nothing returning * into rec;\n  if not found then\n    select * into strict rec from paraf_private.records where owner_id=uid and request_id=p_request;\n    if (rec.signer,rec.document_name,rec.zone,rec.style) is distinct from (n,d,p_zone,p_style) then\n      raise exception 'request_conflict' using errcode='22023';\n    end if;\n  end if;\n  if rec.revoked_at is not null then raise exception 'already_revoked' using errcode='22023'; end if;\n  return paraf_private.present(rec);\nend;\n$$;\n\ncreate or replace function paraf_private.history(p_offset integer) returns jsonb\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare items jsonb;\nbegin\n  if not paraf_private.is_admin() then raise exception 'admin_required' using errcode='42501'; end if;\n  select coalesce(jsonb_agg(q.item order by q.issued_at desc,q.id desc),'[]'::jsonb)\n    into items from (\n      select paraf_private.present(r) as item, r.issued_at,r.id\n        from paraf_private.records r where owner_id=auth.uid()\n        order by r.issued_at desc,r.id desc limit 21 offset greatest(0,p_offset)\n    ) q;\n  return jsonb_build_object('rows',items - 20,'more',jsonb_array_length(items)>20);\nend;\n$$;\n\ncreate or replace function paraf_private.cancel(p_id uuid) returns boolean\nlanguage plpgsql security definer set search_path = '' as $$\nbegin\n  if not paraf_private.is_admin() then raise exception 'admin_required' using errcode='42501'; end if;\n  update paraf_private.records set revoked_at=coalesce(revoked_at,clock_timestamp())\n    where id=p_id and owner_id=auth.uid();\n  return found;\nend;\n$$;\n\n-- Pemeriksaan satu ID. Data publik tidak memuat email atau ID admin.\ncreate or replace function paraf_private.lookup(p_id uuid) returns jsonb\nlanguage plpgsql stable security definer set search_path = '' as $$\ndeclare rec paraf_private.records;\nbegin\n  select * into rec from paraf_private.records where id=p_id;\n  if not found then return jsonb_build_object('status','missing'); end if;\n  if rec.revoked_at is not null then\n    return jsonb_build_object('status','revoked','zone',rec.zone,\n      'revoked',floor(extract(epoch from rec.revoked_at)*1000)::bigint);\n  end if;\n  return paraf_private.present(rec) || jsonb_build_object('status','active');\nend;\n$$;\n\n-- RPC pada skema public meneruskan peran pemanggil. Hak khusus ada di skema privat.\ncreate or replace function public.paraf_status() returns jsonb\nlanguage sql security invoker set search_path = '' as $$\n  select jsonb_build_object('version',4,'now',floor(extract(epoch from clock_timestamp())*1000)::bigint);\n$$;\ncreate or replace function public.paraf_verify(p_id uuid) returns jsonb\nlanguage sql stable security invoker set search_path = '' as $$\n  select paraf_private.lookup(p_id);\n$$;\ncreate or replace function public.paraf_is_admin() returns boolean\nlanguage sql stable security invoker set search_path = '' as $$\n  select paraf_private.is_admin();\n$$;\ncreate or replace function public.paraf_create(p_name text, p_doc text, p_zone text, p_style text, p_request uuid)\nreturns jsonb language sql security invoker set search_path = '' as $$\n  select paraf_private.issue(p_name,p_doc,p_zone,p_style,p_request);\n$$;\ncreate or replace function public.paraf_history(p_offset integer default 0) returns jsonb\nlanguage sql stable security invoker set search_path = '' as $$\n  select paraf_private.history(p_offset);\n$$;\ncreate or replace function public.paraf_revoke(p_id uuid) returns boolean\nlanguage sql security invoker set search_path = '' as $$\n  select paraf_private.cancel(p_id);\n$$;\n\nrevoke execute on function paraf_private.is_admin(), paraf_private.present(paraf_private.records),\n  paraf_private.issue(text,text,text,text,uuid), paraf_private.history(integer),\n  paraf_private.cancel(uuid), paraf_private.lookup(uuid), public.paraf_status(),\n  public.paraf_verify(uuid), public.paraf_is_admin(), public.paraf_create(text,text,text,text,uuid),\n  public.paraf_history(integer),public.paraf_revoke(uuid) from public, anon, authenticated;\ngrant execute on function paraf_private.lookup(uuid),public.paraf_verify(uuid),public.paraf_status()\n  to anon, authenticated;\ngrant execute on function paraf_private.is_admin(), paraf_private.issue(text,text,text,text,uuid),\n  paraf_private.history(integer), paraf_private.cancel(uuid), public.paraf_is_admin(),\n  public.paraf_create(text,text,text,text,uuid),public.paraf_history(integer),public.paraf_revoke(uuid)\n  to authenticated;\nnotify pgrst, 'reload schema';\ncommit;\n\n-- Buat pengguna di Authentication > Users dahulu. Salin User UID miliknya.\n-- Ganti teks DI DALAM tanda petik berikut di SQL Editor, lalu tekan Run.\n-- Jangan kirim file yang telah diisi ke repositori.\ninsert into paraf_private.admins(user_id)\nvalues ('GANTI_DENGAN_UID'::uuid)\non conflict (user_id) do nothing;\n\nselect count(*) as jumlah_admin from paraf_private.admins;\n";
+const by=id=>document.getElementById(id);
+by('uid').oninput=()=>{by('query').hidden=true;by('query').value='';by('result').textContent=''};
+by('sql').onclick=async()=>{
+ const uid=by('uid').value.trim();
+ const out=by('result');
+ if(!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(uid)){
+   out.textContent='Periksa UID di Authentication › Users. Gunakan 36 karakter termasuk tanda hubung.';
+   out.className='error';return;
+ }
+ const q=sqlText.replaceAll('GANTI_DENGAN_UID',uid);
+ const area=by('query');area.value=q;area.hidden=false;out.className='';
+ try{await navigator.clipboard.writeText(q);out.textContent='SQL tersalin. Tempel di SQL Editor Supabase dan tekan Run.'}
+ catch{area.focus();area.select();out.textContent='Salin seluruh teks di kotak ini, lalu tempel di SQL Editor Supabase.'}
+};
+by('save').onclick=()=>{
+ const out=by('cfg-status');
+ try{
+   const c=parseConfig({SUPABASE_URL:by('url').value,SUPABASE_PUBLISHABLE_KEY:by('key').value});
+   if(!c)throw Error('Lengkapi kedua kolom dahulu.');
+   const content='window.PARAF_CONFIG = Object.freeze('+JSON.stringify({SUPABASE_URL:c.url,SUPABASE_PUBLISHABLE_KEY:c.key,PUBLIC_SITE_URL:''},null,2)+');\n';
+   const a=document.createElement('a');
+   a.download='config.js';a.href=URL.createObjectURL(new Blob([content],{type:'text/javascript'}));
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   out.textContent='Unduhan dimulai. Ganti docs/config.js dengan hasil unduhan.';out.className='';
+ }catch(e){out.className='error';out.textContent=e.message}
+};
+</script></body></html>
